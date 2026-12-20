@@ -1,0 +1,4 @@
+# Only for running locally; Databricks already has all of this.
+pyspark==4.0.1
+delta-spark==4.0.0
+pytest>=8

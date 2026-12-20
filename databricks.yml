@@ -1,0 +1,20 @@
+# Bundle definition (Declarative Automation Bundles, formerly Databricks Asset Bundles).
+# Deploys the notebook job and the declarative pipeline to your workspace:
+#   databricks bundle validate
+#   databricks bundle deploy -t dev
+#   databricks bundle run finance_lakehouse_job -t dev
+bundle:
+  name: finance_lakehouse
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds every layer
+    default: finance_lakehouse
+
+targets:
+  dev:
+    default: true
+    mode: development   # prefixes resource names with [dev <you>] and pauses schedules

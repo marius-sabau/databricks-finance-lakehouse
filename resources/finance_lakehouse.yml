@@ -1,0 +1,47 @@
+resources:
+  jobs:
+    finance_lakehouse_job:
+      name: finance-lakehouse-daily
+      description: Bronze -> silver -> gold -> data quality for the AP and GL extracts
+      # No cluster is defined, so the tasks run on serverless jobs compute.
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"   # daily 06:00, after the nightly extract lands
+        timezone_id: UTC
+        pause_status: PAUSED
+      tasks:
+        - task_key: setup
+          notebook_task:
+            notebook_path: ../notebooks/00_setup.py
+            base_parameters:
+              land_first_extract: "false"
+        - task_key: bronze
+          depends_on: [{ task_key: setup }]
+          notebook_task:
+            notebook_path: ../notebooks/01_bronze_ingest.py
+        - task_key: silver
+          depends_on: [{ task_key: bronze }]
+          notebook_task:
+            notebook_path: ../notebooks/02_silver_transform.py
+        - task_key: gold
+          depends_on: [{ task_key: silver }]
+          notebook_task:
+            notebook_path: ../notebooks/03_gold_aggregates.py
+        - task_key: data_quality
+          depends_on: [{ task_key: gold }]
+          notebook_task:
+            notebook_path: ../notebooks/04_data_quality.py
+
+  pipelines:
+    finance_lakehouse_pipeline:
+      name: finance-lakehouse-declarative
+      catalog: ${var.catalog}
+      schema: lakeflow
+      serverless: true
+      configuration:
+        landing_root: /Volumes/${var.catalog}/landing/raw/fusion
+      libraries:
+        - file:
+            path: ../pipelines/finance_lakehouse.sql

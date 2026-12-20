@@ -1,0 +1,10 @@
+[project]
+name = "finance-lakehouse"
+version = "0.1.0"
+description = "Bronze, silver and gold layers for a small finance lakehouse on Databricks"
+requires-python = ">=3.10"
+license = "MIT"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
