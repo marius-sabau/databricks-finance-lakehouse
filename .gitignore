@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local Spark runs
+.local/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Databricks CLI bundle state
+.databricks/
+
+# Notebooks and editors
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
